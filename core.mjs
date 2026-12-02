@@ -145,6 +145,7 @@ export async function createPost(store, { text, networks, mediaUrl, scheduledAt 
   if (scheduledAt && scheduledAt > Date.now() + 30000) { post.status = 'scheduled'; post.scheduledAt = scheduledAt; }
   else post.results = await publish(networks, text, mediaUrl);
   await store.put('post', post.id, post);
+  if (post.status === 'scheduled') await store.put('sched', post.id, { id: post.id });
   return post;
 }
 
@@ -160,12 +161,14 @@ export async function retryPost(store, id) {
 
 // Called every minute by the Netlify scheduled function.
 export async function runScheduled(store) {
-  const posts = await store.list('post', 200);
   let n = 0;
-  for (const p of posts) {
-    if (p.status !== 'scheduled' || p.scheduledAt > Date.now()) continue;
+  for (const { id } of await store.list('sched', 1000)) {
+    const p = await store.get('post', id);
+    if (!p || p.status !== 'scheduled') { await store.del('sched', id); continue; }
+    if (p.scheduledAt > Date.now()) continue;
     p.status = 'published'; p.time = Date.now();
     await store.put('post', p.id, p); // mark first so overlapping runs don't double-post
+    await store.del('sched', id);
     p.results = await publish(p.networks, p.text, p.mediaUrl);
     await store.put('post', p.id, p); n++;
   }
@@ -230,7 +233,15 @@ export async function handle(req, store) {
   if (m === 'POST' && p === '/api/login') {
     const { password } = await body();
     if (!env.APP_PASSWORD || !env.SESSION_SECRET) return json(500, { error: 'Setup needed: add APP_PASSWORD and SESSION_SECRET in Netlify environment variables, then redeploy.' });
-    if (!safeEq(password || '', env.APP_PASSWORD)) return json(401, { error: 'Wrong password' });
+    const ip = (req.headers.get('x-nf-client-connection-ip') || req.headers.get('x-forwarded-for') || 'local').split(',')[0].trim().replace(/[^\w.:-]/g, '_');
+    const rl = (await store.get('rl', ip)) || { n: 0, until: 0 };
+    if (rl.until > Date.now()) return json(429, { error: 'Too many attempts. Try again in a few minutes.' });
+    if (!safeEq(password || '', env.APP_PASSWORD)) {
+      rl.n++; if (rl.n >= 5) { rl.until = Date.now() + 15 * 60000; rl.n = 0; }
+      await store.put('rl', ip, rl);
+      return json(401, { error: 'Wrong password' });
+    }
+    if (rl.n) await store.del('rl', ip);
     const r = json(200, { ok: true });
     r.headers.set('Set-Cookie', `hub=${sessionToken()}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${WEEK}`);
     return r;
@@ -250,12 +261,12 @@ export async function handle(req, store) {
   if (m === 'GET' && p === '/api/networks')
     return json(200, Object.entries(connectors).map(([name, c]) => ({ name, connected: !!c.enabled() })));
   if (m === 'GET' && p === '/api/posts') return json(200, await store.list('post', 50));
-  if (m === 'GET' && p === '/api/analytics') return json(200, await analytics(store, Math.min(90, Number(url.searchParams.get('days')) || 14)));
+  if (m === 'GET' && p === '/api/analytics') return json(200, await analytics(store, Math.max(1, Math.min(90, Math.floor(Number(url.searchParams.get('days'))) || 14))));
   if (m === 'POST' && p === '/api/retry') {
     const r = await retryPost(store, (await body()).id);
     return r ? json(200, r) : json(404, { error: 'Post not found' });
   }
-  if (m === 'DELETE' && p.startsWith('/api/posts/')) { await store.del('post', decodeURIComponent(p.slice(11))); return json(200, { ok: true }); }
+  if (m === 'DELETE' && p.startsWith('/api/posts/')) { const pid = decodeURIComponent(p.slice(11)); await store.del('post', pid); await store.del('sched', pid); return json(200, { ok: true }); }
   if (m === 'POST' && p === '/api/posts') {
     const { text: t, networks, mediaUrl, scheduledAt } = await body();
     if (!t || !Array.isArray(networks) || !networks.length) return json(400, { error: 'text and networks required' });
