@@ -1,53 +1,69 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#6366f1"><link rel="manifest" href="/manifest.json">
-<link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/icon.svg">
-<meta name="apple-mobile-web-app-capable" content="yes"><title>Social Hub</title>
-<style>
-:root{--bg:#f5f6fa;--card:#fff;--tx:#1b1d29;--mut:#6b7280;--bd:#e5e7eb;--pri:#6366f1;--ok:#16a34a;--bad:#dc2626}
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#181b27" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark"><meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Social Hub">
+<title>Social Hub</title>
+<style>:root{--bg:#f5f6fa;--card:#fff;--tx:#1b1d29;--mut:#6b7280;--bd:#e5e7eb;--pri:#6366f1;--ok:#16a34a;--bad:#dc2626;--nav:58px;--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom)}
 @media(prefers-color-scheme:dark){:root{--bg:#0f111a;--card:#181b27;--tx:#e8eaf2;--mut:#9aa1b5;--bd:#272b3b}}
-*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:64px}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--bd)}
-header h1{font-size:17px;margin:0;flex:1}header button{background:none;color:var(--mut);padding:4px 8px;min-height:0;width:auto}
-main{max-width:640px;margin:0 auto;padding:12px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
-textarea,input{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px}
-textarea{height:96px;resize:none;font-size:16px}input{font-size:16px}
-button{font:inherit;font-weight:600;background:var(--pri);color:#fff;border:0;border-radius:10px;padding:10px 14px;min-height:42px;cursor:pointer}
-button:disabled{opacity:.5}.row{display:flex;gap:8px;align-items:center}.row>input{flex:1}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.chip{display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--bd);border-radius:999px;cursor:pointer;user-select:none;font-size:13px}
-.chip input{display:none}.chip:has(input:checked){background:var(--pri);border-color:var(--pri);color:#fff}
-.chip small{opacity:.7}.meta{color:var(--mut);font-size:12px}
-.tag{font-size:11px;border-radius:6px;padding:1px 7px;background:var(--bg);border:1px solid var(--bd)}.tag.ok{color:var(--ok)}.tag.bad{color:var(--bad)}
-.msg{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}.msg:first-child{border-top:0}
-.av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}
-.msg>div{flex:1;min-width:0}.msg p{margin:2px 0;word-break:break-word}.reply{color:var(--mut);font-size:13px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
-nav a{flex:1;text-align:center;padding:10px 0;color:var(--mut);font-size:12px;cursor:pointer;position:relative}
-nav a.on{color:var(--pri);font-weight:700}nav b{position:absolute;top:4px;margin-left:4px;background:var(--bad);color:#fff;border-radius:9px;font-size:10px;padding:0 5px}
-.hide{display:none}#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:10px;font-size:13px;opacity:0;transition:.2s;pointer-events:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:calc(var(--nav) + var(--sb) + 8px);overflow-x:hidden;overscroll-behavior-y:none}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px calc(14px + var(--sr)) 10px calc(14px + var(--sl));padding-top:calc(10px + env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--bd)}
+header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:none;color:var(--mut);padding:6px 10px;min-height:40px;width:auto}
+main{max-width:640px;margin:0 auto;padding:12px calc(12px + var(--sr)) 12px calc(12px + var(--sl))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px;overflow-wrap:anywhere}
+.card h3{margin-top:0}
+textarea,input{width:100%;min-width:0;font:inherit;font-size:16px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:11px 12px;-webkit-appearance:none;appearance:none}
+textarea:focus,input:focus{outline:2px solid var(--pri);outline-offset:-1px;border-color:transparent}
+textarea{height:110px;resize:vertical;min-height:80px;max-height:50vh}
+button{font:inherit;font-weight:600;background:var(--pri);color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:active{filter:brightness(.9)}button:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center}.row>input{flex:1}.row>button{flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{position:relative;display:flex;align-items:center;gap:6px;min-height:38px;padding:6px 14px;border:1px solid var(--bd);border-radius:999px;cursor:pointer;-webkit-user-select:none;user-select:none;font-size:14px;text-transform:capitalize;touch-action:manipulation}
+.chip input{position:absolute;opacity:0;pointer-events:none}.chip:has(input:checked){background:var(--pri);border-color:var(--pri);color:#fff}
+.chip:has(input:focus-visible){outline:2px solid var(--pri);outline-offset:2px}
+.chip small{opacity:.7;text-transform:none}.meta{color:var(--mut);font-size:12px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:12px;border-radius:6px;padding:2px 8px;background:var(--bg);border:1px solid var(--bd);max-width:100%;overflow-wrap:anywhere}.tag.ok{color:var(--ok)}.tag.bad{color:var(--bad)}
+.msg{display:flex;gap:10px;padding:12px 0;border-top:1px solid var(--bd)}.msg:first-child{border-top:0;padding-top:2px}
+.av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}
+.msg>div{flex:1;min-width:0}.msg p{margin:2px 0 8px;overflow-wrap:anywhere}.reply{color:var(--mut);font-size:13px}
+nav{position:fixed;z-index:6;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:0 var(--sr) var(--sb) var(--sl)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--nav);background:none;color:var(--mut);font-size:12px;font-weight:500;border-radius:0;padding:0;position:relative}
+nav button span{font-size:20px;line-height:1}
+nav button.on{color:var(--pri);font-weight:700}
+nav b{position:absolute;top:6px;left:calc(50% + 8px);background:var(--bad);color:#fff;border-radius:9px;font-size:10px;line-height:16px;min-width:16px;padding:0 5px}
+.hide{display:none!important}
+#toast{position:fixed;z-index:10;left:50%;bottom:calc(var(--nav) + var(--sb) + 14px);transform:translateX(-50%);max-width:calc(100% - 32px);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;text-align:center;opacity:0;transition:.2s;pointer-events:none}
 #toast.on{opacity:1}.empty{text-align:center;color:var(--mut);padding:20px}
-@media(min-width:900px){body{padding-bottom:0}nav{position:static;max-width:640px;margin:8px auto 0;border:1px solid var(--bd);border-radius:12px}}
+@media(max-width:360px){main{padding-left:calc(8px + var(--sl));padding-right:calc(8px + var(--sr))}.card{padding:10px}.chip{padding:6px 11px}}
+@media(min-width:900px){body{padding-bottom:0}nav{position:sticky;top:calc(62px + env(safe-area-inset-top));max-width:640px;margin:12px auto 0;border:1px solid var(--bd);border-radius:12px;overflow:hidden;padding:0}nav button{height:48px;flex-direction:row;gap:8px;font-size:14px}nav button span{font-size:16px}nav b{position:static}#toast{bottom:24px}}
 </style></head><body>
 <header><h1>🔗 Social Hub</h1><button onclick="logout()" id="out" class="hide">Logout</button></header>
 <main>
-<section id="login" class="card hide"><h3 style="margin-top:0">Login</h3>
-<form class="row" onsubmit="login(event)"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button>Go</button></form></section>
+<section id="login" class="card hide"><h3>Login</h3>
+<form class="row" onsubmit="login(event)"><input id="pw" type="password" placeholder="Password" autocomplete="current-password" enterkeyhint="go"><button>Go</button></form></section>
 
 <section id="t-compose"><div class="card">
 <textarea id="text" placeholder="What's on your mind?" oninput="cnt()"></textarea>
 <div class="meta" style="text-align:right" id="c">0</div>
-<input id="media" placeholder="Image / video URL (Instagram, TikTok)" inputmode="url">
+<input id="media" type="url" placeholder="Image / video URL (Instagram, TikTok)" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false">
 <div class="chips" id="nets"></div>
 <button id="go" onclick="send()" style="width:100%">Publish</button></div>
 <div id="posts"></div></section>
 
 <section id="t-inbox" class="hide"><div class="card" id="inbox"></div></section>
 </main>
-<nav><a id="n-compose" class="on" onclick="tab('compose')">✏️<br>Post</a><a id="n-inbox" onclick="tab('inbox')">💬<br>Inbox<b id="bd" class="hide"></b></a></nav>
-<div id="toast"></div>
+<nav><button type="button" id="n-compose" class="on" onclick="tab('compose')"><span>✏️</span>Post</button><button type="button" id="n-inbox" onclick="tab('inbox')"><span>💬</span>Inbox<b id="bd" class="hide"></b></button></nav>
+<div id="toast" role="status" aria-live="polite"></div>
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const col={facebook:'#1877f2',instagram:'#e1306c',tiktok:'#111',wechat:'#07c160',telegram:'#229ed9',x:'#000'};
@@ -56,7 +72,7 @@ let seen=+localStorage.seen||0,cur='compose';
 const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),2200)};
 const cnt=()=>$('c').textContent=$('text').value.length;
 async function api(u,o){const r=await fetch(u,o);if(r.status===401){$('login').classList.remove('hide');$('out').classList.add('hide');throw 0}$('login').classList.add('hide');$('out').classList.remove('hide');return r}
-function tab(t){cur=t;for(const x of['compose','inbox']){$('t-'+x).classList.toggle('hide',x!==t);$('n-'+x).classList.toggle('on',x===t)}if(t==='inbox'&&last)seen=localStorage.seen=last;badge()}
+function tab(t){cur=t;scrollTo(0,0);for(const x of['compose','inbox']){$('t-'+x).classList.toggle('hide',x!==t);$('n-'+x).classList.toggle('on',x===t)}if(t==='inbox'&&last)seen=localStorage.seen=last;badge()}
 let last=0,unread=0;const badge=()=>{const b=$('bd');b.textContent=unread;b.classList.toggle('hide',!unread||cur==='inbox')};
 async function login(e){e.preventDefault();const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('pw').value})});if(!r.ok)return toast((await r.json()).error);$('pw').value='';nets=0;load()}
 async function logout(){await fetch('/api/logout',{method:'POST'});location.reload()}
@@ -64,9 +80,9 @@ let nets=0;
 async function load(){try{
  if(!nets){const n=await(await api('/api/networks')).json();nets=1;$('nets').innerHTML=n.filter(x=>x.name!=='wechat').map(x=>`<label class=chip><input type=checkbox value=${x.name} checked>${x.name}${x.connected?'':' <small>demo</small>'}</label>`).join('')}
  const p=await(await api('/api/posts')).json();
- $('posts').innerHTML=p.slice(0,20).map(p=>`<div class=card><div>${esc(p.text)}</div><div class=meta>${new Date(p.time).toLocaleString()}</div><div style="margin-top:6px">${p.results.map(r=>`<span class="tag ${r.ok?'ok':'bad'}">${r.network} ${r.ok?'✓':'✗ '+esc(r.error)}</span>`).join(' ')}</div></div>`).join('');
+ $('posts').innerHTML=p.slice(0,20).map(p=>`<div class=card><div>${esc(p.text)}</div><div class=meta>${new Date(p.time).toLocaleString()}</div><div class=tags>${p.results.map(r=>`<span class="tag ${r.ok?'ok':'bad'}">${r.network} ${r.ok?'✓':'✗ '+esc(r.error)}</span>`).join('')}</div></div>`).join('');
  const m=await(await api('/api/inbox')).json();last=m[0]?.id||0;unread=m.filter(x=>x.id>seen&&!x.replied).length;badge();
- $('inbox').innerHTML=m.length?m.map(x=>`<div class=msg><div class=av style="background:${col[x.network]||'#6366f1'}">${ico[x.network]||'?'}</div><div><b>${esc(x.from)}</b> <span class=meta>${x.network} · ${new Date(x.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span><p>${esc(x.text)}</p>${x.replied?`<div class=reply>↳ ${esc(x.replied)}</div>`:`<form class=row onsubmit="reply(event,${x.id})"><input placeholder="Reply…"><button>Send</button></form>`}</div></div>`).join(''):'<div class=empty>No messages yet</div>';
+ $('inbox').innerHTML=m.length?m.map(x=>`<div class=msg><div class=av style="background:${col[x.network]||'#6366f1'}">${ico[x.network]||'?'}</div><div><b>${esc(x.from)}</b> <span class=meta>${x.network} · ${new Date(x.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span><p>${esc(x.text)}</p>${x.replied?`<div class=reply>↳ ${esc(x.replied)}</div>`:`<form class=row onsubmit="reply(event,${x.id})"><input placeholder="Reply…" enterkeyhint="send" aria-label="Reply"><button>Send</button></form>`}</div></div>`).join(''):'<div class=empty>No messages yet</div>';
 }catch(e){}}
 async function send(){const networks=[...document.querySelectorAll('#nets input:checked')].map(i=>i.value),text=$('text').value.trim();
  if(!text)return toast('Write something');if(!networks.length)return toast('Pick a network');
