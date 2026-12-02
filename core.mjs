@@ -126,8 +126,10 @@ const repliers = {
 const xmlTag = (x, t) => (x.match(new RegExp(`<${t}><!\\[CDATA\\[(.*?)\\]\\]></${t}>|<${t}>(.*?)</${t}>`, 's')) || []).slice(1).find(Boolean) || '';
 
 
-export async function crossPost(store, text, networks, mediaUrl) {
-  const results = await Promise.all(networks.map(async n => {
+const rid = () => Date.now().toString().padStart(15, '0') + '-' + Math.random().toString(36).slice(2, 6);
+
+async function publish(networks, text, mediaUrl) {
+  return Promise.all(networks.map(async n => {
     const c = connectors[n];
     if (!c) return { network: n, ok: false, error: 'Unknown network' };
     if (c.messagingOnly) return { network: n, ok: false, error: 'messaging-only' };
@@ -135,17 +137,79 @@ export async function crossPost(store, text, networks, mediaUrl) {
     try { return { network: n, ok: true, id: await c.post(text, mediaUrl) }; }
     catch (e) { return { network: n, ok: false, error: e.message }; }
   }));
-  const posts = await store.get('posts', []);
-  const post = { id: posts.length + 1, text, time: Date.now(), results };
-  await store.set('posts', [post, ...posts].slice(0, 200));
+}
+
+// A post is "scheduled" until runScheduled publishes it, then "published".
+export async function createPost(store, { text, networks, mediaUrl, scheduledAt }) {
+  const post = { id: rid(), text, networks, mediaUrl, time: Date.now(), status: 'published', results: [] };
+  if (scheduledAt && scheduledAt > Date.now() + 30000) { post.status = 'scheduled'; post.scheduledAt = scheduledAt; }
+  else post.results = await publish(networks, text, mediaUrl);
+  await store.put('post', post.id, post);
   return post;
 }
 
+export async function retryPost(store, id) {
+  const post = await store.get('post', id);
+  if (!post) return null;
+  const failed = post.results.filter(r => !r.ok && r.error !== 'messaging-only').map(r => r.network);
+  const redo = await publish(failed, post.text, post.mediaUrl);
+  post.results = [...post.results.filter(r => !failed.includes(r.network)), ...redo];
+  await store.put('post', post.id, post);
+  return post;
+}
+
+// Called every minute by the Netlify scheduled function.
+export async function runScheduled(store) {
+  const posts = await store.list('post', 200);
+  let n = 0;
+  for (const p of posts) {
+    if (p.status !== 'scheduled' || p.scheduledAt > Date.now()) continue;
+    p.status = 'published'; p.time = Date.now();
+    await store.put('post', p.id, p); // mark first so overlapping runs don't double-post
+    p.results = await publish(p.networks, p.text, p.mediaUrl);
+    await store.put('post', p.id, p); n++;
+  }
+  return n;
+}
+
 async function addInbox(store, network, from, text, userId) {
-  const inbox = await store.get('inbox', []);
-  const m = { id: (inbox[0]?.id || 0) + 1, network, from, userId, text, time: Date.now() };
-  await store.set('inbox', [m, ...inbox].slice(0, 500));
+  const m = { id: rid(), network, from, userId, text, time: Date.now() };
+  await store.put('msg', m.id, m);
   return m;
+}
+
+const DAY = 86400000;
+export async function analytics(store, days = 14) {
+  const [posts, msgs] = await Promise.all([store.list('post', 500), store.list('msg', 500)]);
+  const since = Date.now() - days * DAY, key = t => new Date(t).toISOString().slice(0, 10);
+  const series = {};
+  for (let i = days - 1; i >= 0; i--) series[key(Date.now() - i * DAY)] = { posts: 0, messages: 0 };
+  const byNet = {}, net = n => byNet[n] ||= { posts: 0, failed: 0, messages: 0, replied: 0 };
+  let replyMs = 0, replyN = 0;
+  for (const p of posts) {
+    if (p.status !== 'published' || p.time < since) continue;
+    if (series[key(p.time)]) series[key(p.time)].posts++;
+    for (const r of p.results.filter(r => r.error !== 'messaging-only')) { net(r.network).posts++; if (!r.ok) net(r.network).failed++; }
+  }
+  for (const m of msgs) {
+    if (m.time < since) continue;
+    if (series[key(m.time)]) series[key(m.time)].messages++;
+    net(m.network).messages++;
+    if (m.replied) { net(m.network).replied++; if (m.repliedAt) { replyMs += m.repliedAt - m.time; replyN++; } }
+  }
+  const inRange = msgs.filter(m => m.time >= since);
+  return {
+    days: Object.entries(series).map(([date, v]) => ({ date, ...v })),
+    networks: Object.entries(byNet).map(([name, v]) => ({ name, ...v })),
+    totals: {
+      posts: posts.filter(p => p.status === 'published' && p.time >= since).length,
+      scheduled: posts.filter(p => p.status === 'scheduled').length,
+      messages: inRange.length,
+      unreplied: msgs.filter(m => !m.replied).length,
+      replyRate: inRange.length ? Math.round(100 * inRange.filter(m => m.replied).length / inRange.length) : 0,
+      avgReplyMin: replyN ? Math.round(replyMs / replyN / 60000) : null
+    }
+  };
 }
 
 const NEEDS = {
@@ -185,24 +249,29 @@ export async function handle(req, store) {
   }
   if (m === 'GET' && p === '/api/networks')
     return json(200, Object.entries(connectors).map(([name, c]) => ({ name, connected: !!c.enabled() })));
-  if (m === 'GET' && p === '/api/posts') return json(200, await store.get('posts', []));
-  if (m === 'POST' && p === '/api/posts') {
-    const { text: t, networks, mediaUrl } = await body();
-    if (!t || !Array.isArray(networks) || !networks.length) return json(400, { error: 'text and networks required' });
-    return json(200, await crossPost(store, t, networks, mediaUrl));
+  if (m === 'GET' && p === '/api/posts') return json(200, await store.list('post', 50));
+  if (m === 'GET' && p === '/api/analytics') return json(200, await analytics(store, Math.min(90, Number(url.searchParams.get('days')) || 14)));
+  if (m === 'POST' && p === '/api/retry') {
+    const r = await retryPost(store, (await body()).id);
+    return r ? json(200, r) : json(404, { error: 'Post not found' });
   }
-  if (m === 'GET' && p === '/api/inbox') return json(200, await store.get('inbox', []));
+  if (m === 'DELETE' && p.startsWith('/api/posts/')) { await store.del('post', decodeURIComponent(p.slice(11))); return json(200, { ok: true }); }
+  if (m === 'POST' && p === '/api/posts') {
+    const { text: t, networks, mediaUrl, scheduledAt } = await body();
+    if (!t || !Array.isArray(networks) || !networks.length) return json(400, { error: 'text and networks required' });
+    return json(200, await createPost(store, { text: t, networks, mediaUrl, scheduledAt: Number(scheduledAt) || undefined }));
+  }
+  if (m === 'GET' && p === '/api/inbox') return json(200, await store.list('msg', 100));
   if (m === 'POST' && p === '/api/reply') {
     const { id, text: t } = await body();
-    const inbox = await store.get('inbox', []);
-    const msg = inbox.find(x => x.id === id);
+    const msg = await store.get('msg', id);
     if (!msg || !t) return json(400, { error: 'valid message id and text required' });
-    if (repliers[msg.network] && msg.userId) {
+    if (repliers[msg.network] && msg.userId && !NEEDS[msg.network === 'instagram' ? 'facebook' : msg.network].some(v => !env[v])) {
       try { await repliers[msg.network](msg.userId, t); }
       catch (e) { return json(502, { error: e.message }); }
     }
-    msg.replied = t;
-    await store.set('inbox', inbox);
+    msg.replied = t; msg.repliedAt = Date.now();
+    await store.put('msg', msg.id, msg);
     return json(200, { ok: true });
   }
   // WeChat Official Account server URL

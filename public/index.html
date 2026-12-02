@@ -29,6 +29,11 @@ nav a{flex:1;text-align:center;padding:10px 0;color:var(--mut);font-size:12px;cu
 nav a.on{color:var(--pri);font-weight:700}nav b{position:absolute;top:4px;margin-left:4px;background:var(--bad);color:#fff;border-radius:9px;font-size:10px;padding:0 5px}
 .hide{display:none}#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:10px;font-size:13px;opacity:0;transition:.2s;pointer-events:none}
 #toast.on{opacity:1}.empty{text-align:center;color:var(--mut);padding:20px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}.kpi{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px}
+.kpi b{font-size:22px;display:block}.kpi span{color:var(--mut);font-size:12px}
+.seg{display:flex;gap:6px;margin-bottom:10px}.seg button{flex:1;background:var(--card);color:var(--tx);border:1px solid var(--bd);min-height:34px;padding:4px}.seg button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.bar{height:8px;border-radius:4px;background:var(--bd);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%}
+.sm{min-height:30px;padding:3px 10px;font-size:13px;width:auto}.ghost{background:none;color:var(--mut);border:1px solid var(--bd)}
 @media(min-width:900px){body{padding-bottom:0}nav{position:static;max-width:640px;margin:8px auto 0;border:1px solid var(--bd);border-radius:12px}}
 </style></head><body>
 <header><h1>🔗 Social Hub</h1><button onclick="logout()" id="out" class="hide">Logout</button></header>
@@ -40,18 +45,25 @@ nav a.on{color:var(--pri);font-weight:700}nav b{position:absolute;top:4px;margin
 <textarea id="text" placeholder="What's on your mind?" oninput="cnt()"></textarea>
 <div class="meta" style="text-align:right" id="c">0</div>
 <input id="media" placeholder="Image / video URL (Instagram, TikTok)" inputmode="url">
+<label class="meta" style="display:block;margin-top:6px">Schedule (optional)</label><input id="when" type="datetime-local">
 <div class="chips" id="nets"></div>
-<button id="go" onclick="send()" style="width:100%">Publish</button></div>
+<button id="go" onclick="send()" style="width:100%">Publish / Schedule</button></div>
 <div id="posts"></div></section>
 
 <section id="t-inbox" class="hide"><div class="card" id="inbox"></div></section>
+<section id="t-stats" class="hide">
+<div class="seg" id="rng"><button onclick="range(7)">7d</button><button class="on" onclick="range(14)">14d</button><button onclick="range(30)">30d</button></div>
+<div class="kpis" id="kpis"></div>
+<div class="card"><b>Posts &amp; messages per day</b><div id="ch1"></div></div>
+<div class="card"><b>By network</b><div id="bn"></div></div>
+</section>
 <section id="t-settings" class="hide">
 <div class="card"><b>Connections</b><div id="conn"></div></div>
 <div class="card"><b>Webhook URLs</b><p class="meta">Paste these into the Meta (Messenger/Instagram) and WeChat developer consoles to receive messages.</p><div id="hooks"></div></div>
 <div class="card"><b>Install on your phone</b><p class="meta">iPhone: Share → Add to Home Screen.<br>Android: menu ⋮ → Install app.</p></div>
 </section>
 </main>
-<nav><a id="n-compose" class="on" onclick="tab('compose')">✏️<br>Post</a><a id="n-inbox" onclick="tab('inbox')">💬<br>Inbox<b id="bd" class="hide"></b></a><a id="n-settings" onclick="tab('settings')">⚙️<br>Setup</a></nav>
+<nav><a id="n-compose" class="on" onclick="tab('compose')">✏️<br>Post</a><a id="n-inbox" onclick="tab('inbox')">💬<br>Inbox<b id="bd" class="hide"></b></a><a id="n-stats" onclick="tab('stats')">📊<br>Stats</a><a id="n-settings" onclick="tab('settings')">⚙️<br>Setup</a></nav>
 <div id="toast"></div>
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -61,7 +73,7 @@ let seen=+localStorage.seen||0,cur='compose';
 const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),2200)};
 const cnt=()=>{const n=$('text').value.length,x=document.querySelector('#nets input[value=x]:checked');$('c').textContent=n+(x?' / 280 (X)':'');$('c').style.color=x&&n>280?'var(--bad)':''};
 async function api(u,o){const r=await fetch(u,o);if(r.status===401){$('login').classList.remove('hide');$('out').classList.add('hide');throw 0}$('login').classList.add('hide');$('out').classList.remove('hide');return r}
-function tab(t){cur=t;for(const x of['compose','inbox','settings']){$('t-'+x).classList.toggle('hide',x!==t);$('n-'+x).classList.toggle('on',x===t)}if(t==='settings')status();if(t==='inbox'&&last)seen=localStorage.seen=last;badge()}
+function tab(t){cur=t;for(const x of['compose','inbox','stats','settings']){$('t-'+x).classList.toggle('hide',x!==t);$('n-'+x).classList.toggle('on',x===t)}if(t==='settings')status();if(t==='stats')stats();if(t==='inbox'&&last)seen=localStorage.seen=last;badge()}
 let last=0,unread=0;const badge=()=>{const b=$('bd');b.textContent=unread;b.classList.toggle('hide',!unread||cur==='inbox')};
 async function login(e){e.preventDefault();const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('pw').value})});if(!r.ok)return toast((await r.json()).error);$('pw').value='';nets=0;load()}
 async function health(){try{const j=await(await fetch('/api/health')).json();if(!j.configured){$('lmsg').textContent='Setup needed: add APP_PASSWORD and SESSION_SECRET in Netlify → Site settings → Environment variables, then redeploy.';$('lmsg').classList.remove('hide')}}catch(e){}}
@@ -75,13 +87,24 @@ let nets=0;
 async function load(){try{
  if(!nets){const n=await(await api('/api/networks')).json();nets=1;$('nets').innerHTML=n.filter(x=>x.name!=='wechat').map(x=>`<label class=chip><input type=checkbox value=${x.name} onchange=cnt() checked>${x.name}${x.connected?'':' <small>demo</small>'}</label>`).join('')}
  const p=await(await api('/api/posts')).json();
- $('posts').innerHTML=p.slice(0,20).map(p=>`<div class=card><div>${esc(p.text)}</div><div class=meta>${new Date(p.time).toLocaleString()}</div><div style="margin-top:6px">${p.results.map(r=>`<span class="tag ${r.ok?'ok':'bad'}">${r.network} ${r.ok?'✓':'✗ '+esc(r.error)}</span>`).join(' ')}</div></div>`).join('');
+ $('posts').innerHTML=p.slice(0,20).map(p=>{const bad=p.results.some(r=>!r.ok&&r.error!=='messaging-only');return `<div class=card><div>${esc(p.text)}</div><div class=meta>${p.status==='scheduled'?'⏰ Scheduled '+new Date(p.scheduledAt).toLocaleString()+' → '+p.networks.join(', '):new Date(p.time).toLocaleString()}</div><div style="margin-top:6px">${p.results.map(r=>`<span class="tag ${r.ok?'ok':'bad'}">${r.network} ${r.ok?'✓':'✗ '+esc(r.error)}</span>`).join(' ')}</div><div class=row style="margin-top:8px">${bad?`<button class=sm onclick="retry('${p.id}')">Retry failed</button>`:''}<button class="sm ghost" onclick="del('${p.id}')">${p.status==='scheduled'?'Cancel':'Delete'}</button></div></div>`}).join('')||'<div class=empty>No posts yet</div>';
  const m=await(await api('/api/inbox')).json();last=m[0]?.id||0;unread=m.filter(x=>x.id>seen&&!x.replied).length;badge();
- $('inbox').innerHTML=m.length?m.map(x=>`<div class=msg><div class=av style="background:${col[x.network]||'#6366f1'}">${ico[x.network]||'?'}</div><div><b>${esc(x.from)}</b> <span class=meta>${x.network} · ${new Date(x.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span><p>${esc(x.text)}</p>${x.replied?`<div class=reply>↳ ${esc(x.replied)}</div>`:`<form class=row onsubmit="reply(event,${x.id})"><input placeholder="Reply…"><button>Send</button></form>`}</div></div>`).join(''):'<div class=empty>No messages yet</div>';
+ $('inbox').innerHTML=m.length?m.map(x=>`<div class=msg><div class=av style="background:${col[x.network]||'#6366f1'}">${ico[x.network]||'?'}</div><div><b>${esc(x.from)}</b> <span class=meta>${x.network} · ${new Date(x.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span><p>${esc(x.text)}</p>${x.replied?`<div class=reply>↳ ${esc(x.replied)}</div>`:`<form class=row onsubmit="reply(event,'${x.id}')"><input placeholder="Reply…"><button>Send</button></form>`}</div></div>`).join(''):'<div class=empty>No messages yet</div>';
 }catch(e){}}
-async function send(){const networks=[...document.querySelectorAll('#nets input:checked')].map(i=>i.value),text=$('text').value.trim();
+async function retry(id){await api('/api/retry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});toast('Retried');load()}
+async function del(id){if(!confirm('Remove this post from the hub? (Already-published posts stay on the networks.)'))return;await api('/api/posts/'+id,{method:'DELETE'});load()}
+let days=14;const range=d=>{days=d;[...$('rng').children].forEach(b=>b.classList.toggle('on',b.textContent===d+'d'));stats()};
+async function stats(){try{const j=await(await api('/api/analytics?days='+days)).json(),t=j.totals;
+ $('kpis').innerHTML=[[t.posts,'Posts published'],[t.messages,'Messages received'],[t.replyRate+'%','Reply rate'],[t.avgReplyMin==null?'–':t.avgReplyMin+' min','Avg reply time'],[t.unreplied,'Unanswered now'],[t.scheduled,'Scheduled']].map(([v,l])=>`<div class=kpi><b>${v}</b><span>${l}</span></div>`).join('');
+ const W=320,H=130,P=22,mx=Math.max(1,...j.days.flatMap(d=>[d.posts,d.messages])),bw=(W-P)/j.days.length;
+ const bars=j.days.map((d,i)=>{const x=P+i*bw,h1=(H-P)*d.posts/mx,h2=(H-P)*d.messages/mx;return `<rect x="${x+1}" y="${H-h1}" width="${Math.max(1,bw/2-1)}" height="${h1}" fill="#6366f1" rx="2"/><rect x="${x+bw/2}" y="${H-h2}" width="${Math.max(1,bw/2-1)}" height="${h2}" fill="#22c55e" rx="2"/>`}).join('');
+ const lbl=[0,Math.floor(j.days.length/2),j.days.length-1].map(i=>`<text x="${P+i*bw}" y="${H+12}" font-size="9" fill="currentColor" opacity=".6">${j.days[i].date.slice(5)}</text>`).join('');
+ $('ch1').innerHTML=`<svg viewBox="0 0 ${W} ${H+16}" style="width:100%"><text x="0" y="10" font-size="9" fill="currentColor" opacity=".6">${mx}</text>${bars}${lbl}</svg><div class=meta><span style="color:#6366f1">■</span> Posts &nbsp;<span style="color:#22c55e">■</span> Messages</div>`;
+ const tot=Math.max(1,...j.networks.map(n=>n.posts+n.messages));
+ $('bn').innerHTML=j.networks.length?j.networks.map(n=>`<div style="margin:8px 0"><b>${n.name}</b> <span class=meta>${n.posts} posts${n.failed?`, <span style="color:var(--bad)">${n.failed} failed</span>`:''} · ${n.messages} messages (${n.replied} replied)</span><div class=bar><i style="width:${100*(n.posts+n.messages)/tot}%;background:${col[n.name]||'#6366f1'}"></i></div></div>`).join(''):'<div class=empty>No activity yet</div>'}catch(e){}}
+async function send(){$('go').dataset.s=$('when').value;const networks=[...document.querySelectorAll('#nets input:checked')].map(i=>i.value),text=$('text').value.trim();
  if(!text)return toast('Write something');if(networks.includes('x')&&text.length>280)return toast('Too long for X (280)');if(!networks.length)return toast('Pick a network');
- $('go').disabled=true;try{await api('/api/posts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,networks,mediaUrl:$('media').value.trim()||undefined})});$('text').value='';cnt();toast('Published');load()}catch(e){}$('go').disabled=false}
+ $('go').disabled=true;try{await api('/api/posts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,networks,mediaUrl:$('media').value.trim()||undefined,scheduledAt:$('when').value?new Date($('when').value).getTime():undefined})});$('text').value='';$('when').value='';cnt();toast($('go').dataset.s?'Scheduled':'Published');load()}catch(e){}$('go').disabled=false}
 async function reply(e,id){e.preventDefault();const i=e.target.querySelector('input'),text=i.value.trim();if(!text)return;
  const r=await api('/api/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,text})});if(!r.ok)return toast((await r.json()).error);toast('Sent');load()}
 health();load();setInterval(()=>{if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))load()},6000);

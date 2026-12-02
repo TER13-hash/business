@@ -2,6 +2,12 @@
 
 Post once to Facebook, Instagram, TikTok, Telegram and X, and answer Messenger, Instagram and WeChat messages in one inbox. Works on phones (installable PWA).
 
+## Features
+- Publish now or **schedule** (a Netlify scheduled function checks every minute), retry failed networks, cancel scheduled posts.
+- Unified inbox with replies, unread badge, reply-time tracking.
+- **Stats** tab: posts/messages per day, reply rate, average reply time, unanswered count, per-network breakdown and failures.
+- Each post/message is stored as its own Netlify Blob, so simultaneous messages never overwrite each other.
+
 ## Deploy (Netlify)
 1. Netlify → Add new site → Import from Git → this repo (settings come from `netlify.toml`).
 2. Site settings → Environment variables. Required: `APP_PASSWORD`, `SESSION_SECRET` (long random string).

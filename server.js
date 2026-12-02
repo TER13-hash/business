@@ -3,11 +3,17 @@ import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { handle } from './core.mjs';
+import { handle, runScheduled } from './core.mjs';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const mem = {};
-const store = { get: async (k, d) => mem[k] ?? d, set: async (k, v) => { mem[k] = v; } };
+const store = {
+  get: async (kind, id) => mem[kind + '/' + id] ?? null,
+  put: async (kind, id, v) => { mem[kind + '/' + id] = v; },
+  del: async (kind, id) => { delete mem[kind + '/' + id]; },
+  list: async (kind, n) => Object.keys(mem).filter(k => k.startsWith(kind + '/')).sort().reverse().slice(0, n).map(k => mem[k])
+};
+setInterval(() => runScheduled(store).catch(console.error), 60000);
 const types = { '.html': 'text/html', '.json': 'application/json', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
 
 http.createServer(async (req, res) => {
