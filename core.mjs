@@ -148,6 +148,10 @@ async function addInbox(store, network, from, text, userId) {
   return m;
 }
 
+const NEEDS = {
+  facebook: ['FB_PAGE_ID', 'FB_PAGE_TOKEN'], instagram: ['IG_USER_ID', 'IG_TOKEN'], tiktok: ['TIKTOK_TOKEN'],
+  telegram: ['TG_BOT_TOKEN', 'TG_CHAT_ID'], x: ['X_BEARER_TOKEN'], wechat: ['WECHAT_APPID', 'WECHAT_SECRET', 'WECHAT_TOKEN']
+};
 const json = (code, obj) => new Response(JSON.stringify(obj), { status: code, headers: { 'Content-Type': 'application/json' } });
 const text = (code, t) => new Response(t, { status: code });
 
@@ -157,9 +161,11 @@ export async function handle(req, store) {
   const m = req.method;
   const body = async () => { try { return await req.json(); } catch { return {}; } };
 
+  if (m === 'GET' && p === '/api/health')
+    return json(200, { configured: !!(env.APP_PASSWORD && env.SESSION_SECRET), authed: isAuthed(req) });
   if (m === 'POST' && p === '/api/login') {
     const { password } = await body();
-    if (!env.APP_PASSWORD || !env.SESSION_SECRET) return json(500, { error: 'APP_PASSWORD and SESSION_SECRET must be set' });
+    if (!env.APP_PASSWORD || !env.SESSION_SECRET) return json(500, { error: 'Setup needed: add APP_PASSWORD and SESSION_SECRET in Netlify environment variables, then redeploy.' });
     if (!safeEq(password || '', env.APP_PASSWORD)) return json(401, { error: 'Wrong password' });
     const r = json(200, { ok: true });
     r.headers.set('Set-Cookie', `hub=${sessionToken()}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${WEEK}`);
@@ -172,6 +178,11 @@ export async function handle(req, store) {
   }
   if (p.startsWith('/api/') && !isAuthed(req)) return json(401, { error: 'Login required' });
 
+  if (m === 'GET' && p === '/api/status') {
+    const nets = Object.keys(NEEDS).map(name => ({ name, missing: NEEDS[name].filter(v => !env[v]) }));
+    const sec = { meta: !!env.META_APP_SECRET && !!env.META_VERIFY_TOKEN, wechat: !!env.WECHAT_TOKEN };
+    return json(200, { origin: url.origin, nets, webhooks: sec });
+  }
   if (m === 'GET' && p === '/api/networks')
     return json(200, Object.entries(connectors).map(([name, c]) => ({ name, connected: !!c.enabled() })));
   if (m === 'GET' && p === '/api/posts') return json(200, await store.get('posts', []));

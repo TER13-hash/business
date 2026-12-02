@@ -33,7 +33,7 @@ nav a.on{color:var(--pri);font-weight:700}nav b{position:absolute;top:4px;margin
 </style></head><body>
 <header><h1>🔗 Social Hub</h1><button onclick="logout()" id="out" class="hide">Logout</button></header>
 <main>
-<section id="login" class="card hide"><h3 style="margin-top:0">Login</h3>
+<section id="login" class="card hide"><h3 style="margin-top:0">Login</h3><p id="lmsg" class="meta hide" style="color:var(--bad)"></p>
 <form class="row" onsubmit="login(event)"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button>Go</button></form></section>
 
 <section id="t-compose"><div class="card">
@@ -45,8 +45,13 @@ nav a.on{color:var(--pri);font-weight:700}nav b{position:absolute;top:4px;margin
 <div id="posts"></div></section>
 
 <section id="t-inbox" class="hide"><div class="card" id="inbox"></div></section>
+<section id="t-settings" class="hide">
+<div class="card"><b>Connections</b><div id="conn"></div></div>
+<div class="card"><b>Webhook URLs</b><p class="meta">Paste these into the Meta (Messenger/Instagram) and WeChat developer consoles to receive messages.</p><div id="hooks"></div></div>
+<div class="card"><b>Install on your phone</b><p class="meta">iPhone: Share → Add to Home Screen.<br>Android: menu ⋮ → Install app.</p></div>
+</section>
 </main>
-<nav><a id="n-compose" class="on" onclick="tab('compose')">✏️<br>Post</a><a id="n-inbox" onclick="tab('inbox')">💬<br>Inbox<b id="bd" class="hide"></b></a></nav>
+<nav><a id="n-compose" class="on" onclick="tab('compose')">✏️<br>Post</a><a id="n-inbox" onclick="tab('inbox')">💬<br>Inbox<b id="bd" class="hide"></b></a><a id="n-settings" onclick="tab('settings')">⚙️<br>Setup</a></nav>
 <div id="toast"></div>
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -54,25 +59,31 @@ const col={facebook:'#1877f2',instagram:'#e1306c',tiktok:'#111',wechat:'#07c160'
 const ico={facebook:'f',instagram:'IG',tiktok:'TT',wechat:'WC',telegram:'TG',x:'X'};
 let seen=+localStorage.seen||0,cur='compose';
 const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),2200)};
-const cnt=()=>$('c').textContent=$('text').value.length;
+const cnt=()=>{const n=$('text').value.length,x=document.querySelector('#nets input[value=x]:checked');$('c').textContent=n+(x?' / 280 (X)':'');$('c').style.color=x&&n>280?'var(--bad)':''};
 async function api(u,o){const r=await fetch(u,o);if(r.status===401){$('login').classList.remove('hide');$('out').classList.add('hide');throw 0}$('login').classList.add('hide');$('out').classList.remove('hide');return r}
-function tab(t){cur=t;for(const x of['compose','inbox']){$('t-'+x).classList.toggle('hide',x!==t);$('n-'+x).classList.toggle('on',x===t)}if(t==='inbox'&&last)seen=localStorage.seen=last;badge()}
+function tab(t){cur=t;for(const x of['compose','inbox','settings']){$('t-'+x).classList.toggle('hide',x!==t);$('n-'+x).classList.toggle('on',x===t)}if(t==='settings')status();if(t==='inbox'&&last)seen=localStorage.seen=last;badge()}
 let last=0,unread=0;const badge=()=>{const b=$('bd');b.textContent=unread;b.classList.toggle('hide',!unread||cur==='inbox')};
 async function login(e){e.preventDefault();const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('pw').value})});if(!r.ok)return toast((await r.json()).error);$('pw').value='';nets=0;load()}
+async function health(){try{const j=await(await fetch('/api/health')).json();if(!j.configured){$('lmsg').textContent='Setup needed: add APP_PASSWORD and SESSION_SECRET in Netlify → Site settings → Environment variables, then redeploy.';$('lmsg').classList.remove('hide')}}catch(e){}}
+const cp=t=>{navigator.clipboard.writeText(t);toast('Copied')};
+async function status(){try{const j=await(await api('/api/status')).json();
+ $('conn').innerHTML=j.nets.map(n=>`<div class=msg><div class=av style="background:${col[n.name]}">${ico[n.name]}</div><div><b>${n.name}</b> <span class="tag ${n.missing.length?'bad':'ok'}">${n.missing.length?'not connected':'connected'}</span>${n.missing.length?`<p class=meta>Add in Netlify: ${n.missing.join(', ')}</p>`:''}</div></div>`).join('');
+ const hk=[['Meta (Messenger + Instagram)','/webhook/meta',j.webhooks.meta,'also set META_APP_SECRET and META_VERIFY_TOKEN'],['WeChat','/webhook/wechat',j.webhooks.wechat,'also set WECHAT_TOKEN']];
+ $('hooks').innerHTML=hk.map(([n,p,ok,hint])=>`<div class=msg><div><b>${n}</b> <span class="tag ${ok?'ok':'bad'}">${ok?'ready':'needs setup'}</span><p class=meta style="word-break:break-all">${j.origin}${p}</p>${ok?'':`<p class=meta>${hint}</p>`}<button style="min-height:32px;padding:4px 10px" onclick="cp('${j.origin}${p}')">Copy</button></div></div>`).join('')}catch(e){}}
 async function logout(){await fetch('/api/logout',{method:'POST'});location.reload()}
 let nets=0;
 async function load(){try{
- if(!nets){const n=await(await api('/api/networks')).json();nets=1;$('nets').innerHTML=n.filter(x=>x.name!=='wechat').map(x=>`<label class=chip><input type=checkbox value=${x.name} checked>${x.name}${x.connected?'':' <small>demo</small>'}</label>`).join('')}
+ if(!nets){const n=await(await api('/api/networks')).json();nets=1;$('nets').innerHTML=n.filter(x=>x.name!=='wechat').map(x=>`<label class=chip><input type=checkbox value=${x.name} onchange=cnt() checked>${x.name}${x.connected?'':' <small>demo</small>'}</label>`).join('')}
  const p=await(await api('/api/posts')).json();
  $('posts').innerHTML=p.slice(0,20).map(p=>`<div class=card><div>${esc(p.text)}</div><div class=meta>${new Date(p.time).toLocaleString()}</div><div style="margin-top:6px">${p.results.map(r=>`<span class="tag ${r.ok?'ok':'bad'}">${r.network} ${r.ok?'✓':'✗ '+esc(r.error)}</span>`).join(' ')}</div></div>`).join('');
  const m=await(await api('/api/inbox')).json();last=m[0]?.id||0;unread=m.filter(x=>x.id>seen&&!x.replied).length;badge();
  $('inbox').innerHTML=m.length?m.map(x=>`<div class=msg><div class=av style="background:${col[x.network]||'#6366f1'}">${ico[x.network]||'?'}</div><div><b>${esc(x.from)}</b> <span class=meta>${x.network} · ${new Date(x.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span><p>${esc(x.text)}</p>${x.replied?`<div class=reply>↳ ${esc(x.replied)}</div>`:`<form class=row onsubmit="reply(event,${x.id})"><input placeholder="Reply…"><button>Send</button></form>`}</div></div>`).join(''):'<div class=empty>No messages yet</div>';
 }catch(e){}}
 async function send(){const networks=[...document.querySelectorAll('#nets input:checked')].map(i=>i.value),text=$('text').value.trim();
- if(!text)return toast('Write something');if(!networks.length)return toast('Pick a network');
+ if(!text)return toast('Write something');if(networks.includes('x')&&text.length>280)return toast('Too long for X (280)');if(!networks.length)return toast('Pick a network');
  $('go').disabled=true;try{await api('/api/posts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,networks,mediaUrl:$('media').value.trim()||undefined})});$('text').value='';cnt();toast('Published');load()}catch(e){}$('go').disabled=false}
 async function reply(e,id){e.preventDefault();const i=e.target.querySelector('input'),text=i.value.trim();if(!text)return;
  const r=await api('/api/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,text})});if(!r.ok)return toast((await r.json()).error);toast('Sent');load()}
-load();setInterval(()=>{if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))load()},6000);
+health();load();setInterval(()=>{if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))load()},6000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');
 </script></body></html>
