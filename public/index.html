@@ -49,24 +49,94 @@ nav b{position:absolute;top:6px;left:calc(50% + 8px);background:var(--bad);color
 .seg{display:flex;gap:6px;margin-bottom:10px}.seg button{flex:1;background:var(--card);color:var(--tx);border:1px solid var(--bd);min-height:34px;padding:4px}.seg button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 .bar{height:8px;border-radius:4px;background:var(--bd);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%}
 .sm{min-height:30px;padding:3px 10px;font-size:13px;width:auto}.ghost{background:none;color:var(--mut);border:1px solid var(--bd)}
+.field-label{display:block;font-weight:600;margin:12px 0 5px}.help{color:var(--mut);font-size:13px;margin:6px 0}.chip:has(input:disabled){opacity:.55;cursor:not-allowed}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}.calendar .weekday{text-align:center;color:var(--mut);font-size:12px}.calendar .day{min-height:44px;padding:3px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);font-weight:500}.calendar .day.has-post{border-color:var(--pri)}.calendar .day.selected{background:var(--pri);color:#fff}.calendar .day small{display:block;font-size:10px}.post-text{white-space:pre-wrap}.section-heading{margin:20px 2px 8px;font-size:17px}
+body.signed-out nav,body.signed-out [id^="t-"]{display:none!important}.login-card{max-width:440px;margin:8vh auto 0;padding:24px}.login-card h2{margin:0 0 6px;font-size:24px}.login-card p{color:var(--mut)}.login-card button{width:100%;margin-top:12px}.login-card input{margin-top:4px}select{width:100%;font:inherit;font-size:16px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:11px 12px}.connection-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.connection-actions button{min-height:40px}
 @media(max-width:360px){main{padding-left:calc(8px + var(--sl));padding-right:calc(8px + var(--sr))}.card{padding:10px}.chip{padding:6px 11px}}
 @media(min-width:900px){body{padding-bottom:0}nav{position:sticky;top:calc(62px + env(safe-area-inset-top));max-width:640px;margin:12px auto 0;border:1px solid var(--bd);border-radius:12px;overflow:hidden;padding:0}nav button{height:48px;flex-direction:row;gap:8px;font-size:14px}nav button span{font-size:16px}nav b{position:static}#toast{bottom:24px}}
-</style></head><body>
-<header><h1>🔗 Social Hub</h1><button onclick="logout()" id="out" class="hide">Logout</button></header>
+
+:root{--bg:#f4f5f9;--card:#fff;--tx:#1d2333;--mut:#596579;--bd:#dfe3eb;--pri:#4f46e5;--active:#4338ca;--soft:#f4f4ff;--focus:#4f46e5;--shadow:0 6px 22px rgba(0,0,0,.05);--ok:#16713e;--bad:#b42318}
+@media(prefers-color-scheme:dark){:root{--bg:#10131d;--card:#1a1e2b;--tx:#edf0f7;--mut:#b2bbcb;--bd:#353c4e;--active:#c7c9ff;--soft:#252941;--focus:#c7c9ff;--shadow:0 6px 22px rgba(0,0,0,.15);--ok:#86e5aa;--bad:#ffaaa4}}
+body{font-size:15px;line-height:1.55}
+header{min-height:68px;gap:14px;padding:12px calc(18px + var(--sr)) 12px calc(18px + var(--sl));padding-top:calc(12px + env(safe-area-inset-top))}
+header h1{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:750;letter-spacing:-.02em}
+header h1 img{width:34px;height:34px;border-radius:10px}
+header button{border:1px solid var(--bd);border-radius:9px;color:var(--tx)}
+main{max-width:720px;padding:20px calc(16px + var(--sr)) 24px calc(16px + var(--sl))}
+.card{border-radius:16px;padding:20px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card h2,.card h3{letter-spacing:-.02em}
+.card h3{margin-bottom:8px}
+.help{font-size:13px;line-height:1.55}
+.meta{font-size:12px;line-height:1.5}
+.field-label{font-size:13px;margin:18px 0 7px}
+textarea,input,select{background:var(--bg);border-color:var(--bd);border-radius:10px}
+textarea{min-height:122px}
+input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
+textarea:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+button{border-radius:10px;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+button:disabled{cursor:not-allowed}
+.sm{min-height:40px;padding:7px 12px}
+.ghost{color:var(--tx);background:var(--card)}
+.chips{gap:7px;margin:10px 0 12px}
+.chip{min-height:42px;padding:7px 13px;background:var(--card);font-weight:550}
+.chip:has(input:checked){background:var(--pri);color:#fff}
+.chip small{opacity:1}
+.tags{gap:6px;margin-top:12px}.tag{padding:4px 8px;font-weight:600}
+.msg{gap:12px;padding:16px 0}.msg p{margin:5px 0 10px}.av{width:40px;height:40px}
+.empty{padding:32px 16px;line-height:1.6}
+.post-text{line-height:1.6}.post-text+.meta{margin-top:8px}
+.section-heading{margin:24px 2px 8px;font-size:18px}
+.calendar{gap:5px;margin-top:16px}.calendar .weekday{padding:4px 0;font-weight:650}.calendar .day{border-radius:9px}.calendar .day.selected{background:var(--pri);color:#fff}
+.toolbar{flex-wrap:wrap}.toolbar .row{margin-left:auto}
+.kpis{gap:10px;margin-bottom:14px}.kpi{padding:16px;border-radius:14px;box-shadow:var(--shadow)}.kpi b{font-size:24px;letter-spacing:-.03em}.kpi span{font-size:13px}
+.seg{gap:8px;margin-bottom:14px}.seg button{min-height:42px}.seg button.on{background:var(--pri);color:#fff}
+.login-card{margin:8vh auto 0;padding:28px}.login-card h2{font-size:24px}.login-card p{line-height:1.6}.login-card button{margin-top:18px}
+nav{box-shadow:0 -4px 20px rgba(0,0,0,.04)}
+nav button{gap:4px;font-size:11px;min-width:0}
+nav button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--active)}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(.94)}.ghost:hover,header button:hover,nav button:hover{background:var(--soft);filter:none}}
+@media(prefers-reduced-motion:reduce){button,#toast{transition:none}}
+@media(max-width:420px){main{padding-left:calc(12px + var(--sl));padding-right:calc(12px + var(--sr))}.card{padding:16px}.login-card{padding:22px}.toolbar .row{margin-left:0}}
+@media(min-width:900px){
+ body{display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:auto 1fr}
+ header{grid-column:1/-1}
+ main{grid-column:2;grid-row:2;width:100%;max-width:1120px;padding:28px 32px 48px}
+ nav{grid-column:1;grid-row:2;top:calc(68px + env(safe-area-inset-top));align-self:start;display:flex;flex-direction:column;gap:5px;height:calc(100vh - 68px - env(safe-area-inset-top));max-width:none;margin:0;padding:24px 12px;border:0;border-right:1px solid var(--bd);border-radius:0;box-shadow:none}
+ nav button{flex:none;justify-content:flex-start;gap:12px;height:46px;padding:0 14px;border-radius:10px;font-size:14px}
+ nav button.on{background:var(--soft)}
+ nav b{margin-left:auto}
+ body.signed-out main{grid-column:1/-1;max-width:720px}
+ #toast{bottom:24px}
+}
+@media(min-width:1100px){
+ #t-compose:not(.hide){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.88fr);gap:0 18px;align-items:start}
+ #t-compose>.card{margin-bottom:0}
+ #t-compose>.section-heading,#t-compose>.help,#posts{grid-column:1/-1}
+ .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style></head><body class="signed-out">
+<header><h1><img src="/icon.svg" alt="">Social Hub</h1><button onclick="logout()" id="out" class="hide">Logout</button></header>
 <main>
-<section id="login" class="card hide"><h3 style="margin-top:0">Login</h3><p id="lmsg" class="meta hide" style="color:var(--bad)"></p>
-<form class="row" onsubmit="login(event)"><input id="pw" type="password" placeholder="Password" autocomplete="current-password" enterkeyhint="go"><button>Go</button></form></section>
+<section id="login" class="card login-card"><h2>Sign in to Social Hub</h2><p>Manage your posts, calendar and messages in one place.</p><p id="lmsg" class="meta hide" style="color:var(--bad)"></p>
+<form onsubmit="login(event)"><label class="field-label" for="pw">Dashboard password</label><input id="pw" type="password" placeholder="Enter your password" autocomplete="current-password" enterkeyhint="go" required><button>Sign in</button></form></section>
 
 <section id="t-compose"><div class="card">
-<textarea id="text" placeholder="What's on your mind?" oninput="cnt()"></textarea>
+<h2 style="margin:0 0 6px;font-size:20px" id="compose-title">Create a post</h2>
+<p class="help">Write once, choose your configured destinations, and publish now or schedule for later.</p>
+<label class="field-label" for="text">Post text</label><textarea id="text" placeholder="What would you like to share?" oninput="cnt()"></textarea>
 <div class="meta" style="text-align:right" id="c">0</div>
-<input id="media" type="url" placeholder="Image / video URL (Instagram, TikTok)" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false">
-<label class="meta" style="display:block;margin-top:6px">Schedule (optional)</label><input id="when" type="datetime-local">
+<label class="field-label" for="media">Public media URL <span class="meta">(optional)</span></label><input id="media" type="url" placeholder="https://…" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false">
+<p class="help">Instagram requires an image; TikTok requires a video from a verified domain. Other destinations publish text only.</p>
+<label class="field-label" for="when">Publish at <span class="meta">(optional, your local time)</span></label><input id="when" type="datetime-local">
+<div class="field-label">Destinations</div>
 <div class="chips" id="nets"></div>
-<button id="go" onclick="send()" style="width:100%">Publish / Schedule</button></div>
+<p class="help">Unavailable? Add the provider credentials in Setup. Configuration does not guarantee API access.</p>
+<button id="go" onclick="send()" style="width:100%">Publish now / schedule</button><button id="cancel-edit" class="ghost hide" onclick="cancelEdit()" style="width:100%;margin-top:8px">Cancel editing</button></div>
+<div class="card"><div class="toolbar"><h2 style="margin:0;font-size:18px">Publishing calendar</h2><div class="row"><button class="sm ghost" onclick="changeMonth(-1)" aria-label="Previous month">‹</button><b id="month"></b><button class="sm ghost" onclick="changeMonth(1)" aria-label="Next month">›</button></div></div><p class="help">Select a day to see scheduled posts. Times are shown in your local time.</p><div id="calendar" class="calendar"></div><div id="agenda"></div></div>
+<h2 class="section-heading">Activity</h2><p class="help">Status reflects this hub's publishing attempts, not changes made directly on each platform. Edits to published posts are not synced.</p>
 <div id="posts"></div></section>
 
-<section id="t-inbox" class="hide"><div class="card" id="inbox"></div></section>
+<section id="t-inbox" class="hide"><h2 class="section-heading">Inbox</h2><div class="card" id="inbox"></div></section>
 <section id="t-stats" class="hide">
 <div class="seg" id="rng"><button onclick="range(7)">7d</button><button class="on" onclick="range(14)">14d</button><button onclick="range(30)">30d</button></div>
 <div class="kpis" id="kpis"></div>
@@ -74,41 +144,57 @@ nav b{position:absolute;top:6px;left:calc(50% + 8px);background:var(--bad);color
 <div class="card"><b>By network</b><div id="bn"></div></div>
 </section>
 <section id="t-settings" class="hide">
-<div class="card"><b>Connections</b><div id="conn"></div></div>
+<div class="card"><h2 style="margin:0;font-size:19px">Social accounts</h2><p class="help">Connect a Facebook Page here, or configure other providers on the server. Provider permissions and app approval may be required.</p><div id="conn"></div><div id="page-choice" class="hide"></div></div>
 <div class="card"><b>Webhook URLs</b><p class="meta">Paste these into the Meta (Messenger/Instagram) and WeChat developer consoles to receive messages.</p><div id="hooks"></div></div>
 <div class="card"><b>Install on your phone</b><p class="meta">iPhone: Share → Add to Home Screen.<br>Android: menu ⋮ → Install app.</p></div>
 </section>
 </main>
-<nav><button type="button" id="n-compose" class="on" onclick="tab('compose')"><span>✏️</span>Post</button><button type="button" id="n-inbox" onclick="tab('inbox')"><span>💬</span>Inbox<b id="bd" class="hide"></b></button><button type="button" id="n-stats" onclick="tab('stats')"><span>📊</span>Stats</button><button type="button" id="n-settings" onclick="tab('settings')"><span>⚙️</span>Setup</button></nav>
+<nav aria-label="Main navigation"><button type="button" id="n-compose" class="on" aria-current="page" onclick="tab('compose')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10"/><path d="m13 14 7-7-3-3-7 7-1 4z"/></svg>Post</button><button type="button" id="n-inbox" onclick="tab('inbox')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 3z"/><path d="M8 9h8M8 13h5"/></svg>Inbox<b id="bd" class="hide"></b></button><button type="button" id="n-stats" onclick="tab('stats')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 17v-5M12 17V5M18 17V9"/></svg>Stats</button><button type="button" id="n-settings" onclick="tab('settings')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6M16 14v6"/></svg>Setup</button></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
-const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const col={facebook:'#1877f2',instagram:'#e1306c',tiktok:'#111',wechat:'#07c160',telegram:'#229ed9',x:'#000'};
 const ico={facebook:'f',instagram:'IG',tiktok:'TT',wechat:'WC',telegram:'TG',x:'X'};
 let seen=+localStorage.seen||0,cur='compose';
 const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),2200)};
 const cnt=()=>{const n=$('text').value.length,x=document.querySelector('#nets input[value=x]:checked');$('c').textContent=n+(x?' / 280 (X)':'');$('c').style.color=x&&n>280?'var(--bad)':''};
-async function api(u,o){const r=await fetch(u,o);if(r.status===401){$('login').classList.remove('hide');$('out').classList.add('hide');throw 0}$('login').classList.add('hide');$('out').classList.remove('hide');return r}
-function tab(t){cur=t;scrollTo(0,0);for(const x of['compose','inbox','stats','settings']){$('t-'+x).classList.toggle('hide',x!==t);$('n-'+x).classList.toggle('on',x===t)}if(t==='settings')status();if(t==='stats')stats();if(t==='inbox'&&last)seen=localStorage.seen=last;badge()}
+function setAuth(ok){document.body.classList.toggle('signed-out',!ok);$('login').classList.toggle('hide',ok);$('out').classList.toggle('hide',!ok)}
+async function api(u,o){let r;try{r=await fetch(u,o)}catch(e){toast('Network error. Check your connection and try again.');throw e}if(r.status===401){setAuth(false);throw 0}setAuth(true);if(!r.ok){const j=await r.json().catch(()=>({}));toast(j.error||'Request failed');throw new Error(j.error||'Request failed')}return r}
+function tab(t){cur=t;scrollTo(0,0);for(const x of['compose','inbox','stats','settings']){$('t-'+x).classList.toggle('hide',x!==t);$('n-'+x).classList.toggle('on',x===t);if(x===t)$('n-'+x).setAttribute('aria-current','page');else $('n-'+x).removeAttribute('aria-current')}if(t==='settings')status();if(t==='stats')stats();if(t==='inbox'&&last)seen=localStorage.seen=last;badge()}
 let last=0,unread=0;const badge=()=>{const b=$('bd');b.textContent=unread;b.classList.toggle('hide',!unread||cur==='inbox')};
-async function login(e){e.preventDefault();const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('pw').value})});if(!r.ok)return toast((await r.json()).error);$('pw').value='';nets=0;load()}
-async function health(){try{const j=await(await fetch('/api/health')).json();if(!j.configured){$('lmsg').textContent='Setup needed: add APP_PASSWORD and SESSION_SECRET in Netlify → Site settings → Environment variables, then redeploy.';$('lmsg').classList.remove('hide')}}catch(e){}}
+async function login(e){e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('pw').value})});if(!r.ok)return toast((await r.json()).error);$('pw').value='';nets=0;setAuth(true);await load();if(new URLSearchParams(location.search).has('connection'))await connectionReturn()}catch(e){toast('Could not sign in. Check your connection and try again.')}finally{button.disabled=false}}
+async function health(){try{const r=await fetch('/api/health');if(!r.ok)throw new Error();const j=await r.json();if(!j.configured){$('lmsg').textContent='Setup needed: add APP_PASSWORD and SESSION_SECRET to the server environment, then restart or redeploy.';$('lmsg').classList.remove('hide')}setAuth(j.authed);if(j.authed){await load();await connectionReturn()}}catch(e){$('lmsg').textContent='Cannot reach Social Hub. Check your connection and try again.';$('lmsg').classList.remove('hide')}}
 const cp=t=>{navigator.clipboard.writeText(t);toast('Copied')};
 async function status(){try{const j=await(await api('/api/status')).json();
- $('conn').innerHTML=j.nets.map(n=>`<div class=msg><div class=av style="background:${col[n.name]}">${ico[n.name]}</div><div><b>${n.name}</b> <span class="tag ${n.missing.length?'bad':'ok'}">${n.missing.length?'not connected':'connected'}</span>${n.missing.length?`<p class=meta>Add in Netlify: ${n.missing.join(', ')}</p>`:''}</div></div>`).join('');
+ $('conn').innerHTML=j.nets.map(n=>`<div class=msg><div class=av style="background:${col[n.name]}">${ico[n.name]}</div><div><b>${n.name}</b> <span class="tag ${n.missing.length?'bad':'ok'}">${n.account?'Page selected':n.missing.length?'not configured':'configured'}</span>${n.account?`<p class=meta>${esc(n.account)} · Facebook access can expire or be revoked.</p>`:n.missing.length?`<p class=meta>Server variables: ${n.missing.join(', ')}</p>`:'<p class=meta>Credentials are present; provider access is not verified.</p>'}${n.name==='facebook'?`<div class=connection-actions>${n.oauthReady?`<button class=sm onclick="connectFacebook()">${n.account?'Change Page':'Connect Facebook Page'}</button>`:'<span class=meta>To connect in the website, configure META_APP_ID, META_APP_SECRET, APP_ORIGIN and CONNECTION_KEY.</span>'}${n.account?'<button class="sm ghost" onclick="disconnectFacebook()">Disconnect</button>':''}</div>`:''}</div></div>`).join('');
  const hk=[['Meta (Messenger + Instagram)','/webhook/meta',j.webhooks.meta,'also set META_APP_SECRET and META_VERIFY_TOKEN'],['WeChat','/webhook/wechat',j.webhooks.wechat,'also set WECHAT_TOKEN']];
  $('hooks').innerHTML=hk.map(([n,p,ok,hint])=>`<div class=msg><div><b>${n}</b> <span class="tag ${ok?'ok':'bad'}">${ok?'ready':'needs setup'}</span><p class=meta style="word-break:break-all">${j.origin}${p}</p>${ok?'':`<p class=meta>${hint}</p>`}<button style="min-height:32px;padding:4px 10px" onclick="cp('${j.origin}${p}')">Copy</button></div></div>`).join('')}catch(e){}}
 async function logout(){await fetch('/api/logout',{method:'POST'});location.reload()}
-let nets=0;
+async function connectFacebook(){try{const j=await(await api('/api/connections/facebook/start',{method:'POST'})).json();location.assign(j.url)}catch(e){}}
+async function choosePages(){try{const j=await(await api('/api/connections/facebook/pages')).json();$('page-choice').innerHTML=`<h3 class=section-heading>Choose a Facebook Page</h3><label class=field-label for=page-select>Page to publish to</label><select id=page-select>${j.pages.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select><div class=connection-actions><button onclick="selectPage()">Connect selected Page</button></div>`;$('page-choice').classList.remove('hide')}catch(e){}}
+async function selectPage(){try{await api('/api/connections/facebook/select',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:$('page-select').value})});$('page-choice').classList.add('hide');nets=0;await load();await status();toast('Facebook Page connected')}catch(e){}}
+async function disconnectFacebook(){if(!confirm('Disconnect this Facebook Page from the hub?'))return;try{const j=await(await api('/api/connections/facebook/disconnect',{method:'POST'})).json();nets=0;await load();await status();toast(j.environmentConfigured?'Disconnected; server credentials are still configured':'Facebook Page disconnected')}catch(e){}}
+async function connectionReturn(){const q=new URLSearchParams(location.search),result=q.get('connection');if(!result)return;history.replaceState(null,'',location.pathname);tab('settings');if(result==='choose')await choosePages();else toast(result==='no-pages'?'No eligible Pages found. Check Page permissions.':result==='cancelled'?'Facebook connection cancelled':'Facebook connection failed. Check app settings and try again.')}
+let nets=0,allPosts=[],editing=null,calendarDate=new Date(),selectedDay=null;
+function postCard(p){const results=p.results||[],bad=results.some(r=>!r.ok&&r.error!=='messaging-only'),status=p.status==='publishing'?'Publishing — if this persists, check each platform before retrying':p.status;
+return `<div class=card><div class=post-text>${esc(p.text)}</div><div class=meta>${esc(status)} · ${new Date(p.status==='scheduled'?p.scheduledAt:p.time).toLocaleString()} · ${p.networks.map(esc).join(', ')}</div><div class=tags>${results.map(r=>`<span class="tag ${r.ok&&!r.demo?'ok':'bad'}">${esc(r.network)}: ${r.demo?'demo only — not posted':r.submitted?'submitted — platform confirmation pending':r.ok?'accepted':esc(r.error)}</span>`).join(' ')}</div><div class=row style="margin-top:8px">${p.status==='scheduled'?`<button class=sm onclick="editPost('${esc(p.id)}')">Edit</button><button class="sm ghost" onclick="del('${esc(p.id)}')">Cancel schedule</button>`:bad&&p.status!=='publishing'?`<button class=sm onclick="retry('${esc(p.id)}')">Retry failed</button>`:''}</div></div>`}
+function renderCalendar(){const y=calendarDate.getFullYear(),m=calendarDate.getMonth(),first=new Date(y,m,1),count=new Date(y,m+1,0).getDate(),key=d=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,localKey=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+ $('month').textContent=first.toLocaleDateString(undefined,{month:'short',year:'numeric'});const scheduled=allPosts.filter(p=>p.status==='scheduled');let html=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<span class=weekday>${d}</span>`).join('')+'<span></span>'.repeat(first.getDay());
+ for(let d=1;d<=count;d++){const date=key(d),n=scheduled.filter(p=>localKey(p.scheduledAt)===date).length;html+=`<button class="day ${n?'has-post':''} ${selectedDay===date?'selected':''}" onclick="selectDay('${date}')" aria-label="${date}, ${n} scheduled posts" aria-pressed="${selectedDay===date}">${d}${n?`<small>${n} post${n===1?'':'s'}</small>`:''}</button>`}
+ $('calendar').innerHTML=html;const items=scheduled.filter(p=>selectedDay?localKey(p.scheduledAt)===selectedDay:new Date(p.scheduledAt).getFullYear()===y&&new Date(p.scheduledAt).getMonth()===m).sort((a,b)=>a.scheduledAt-b.scheduledAt);
+ $('agenda').innerHTML=`<h3 class=section-heading>${selectedDay?'Selected day':'This month'}</h3>`+(items.length?items.map(p=>`<div class=msg><div><b>${new Date(p.scheduledAt).toLocaleString()}</b><p class=post-text>${esc(p.text)}</p><span class=meta>${p.networks.map(esc).join(', ')}</span> <button class="sm ghost" onclick="editPost('${esc(p.id)}')">Edit</button></div></div>`).join(''):'<p class=help>No scheduled posts for this '+(selectedDay?'day':'month')+'.</p>')}
+function changeMonth(n){calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()+n,1);selectedDay=null;renderCalendar()}function selectDay(d){selectedDay=selectedDay===d?null:d;renderCalendar()}
+function editPost(id){const p=allPosts.find(p=>p.id===id&&p.status==='scheduled');if(!p)return toast('Post is no longer scheduled');editing=id;$('text').value=p.text;$('media').value=p.mediaUrl||'';const d=new Date(p.scheduledAt);$('when').value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);document.querySelectorAll('#nets input').forEach(i=>{i.checked=p.networks.includes(i.value);i.disabled=i.dataset.configured==='false'&&!i.checked});$('compose-title').textContent='Edit scheduled post';$('go').textContent='Save schedule';$('cancel-edit').classList.remove('hide');cnt();scrollTo(0,0)}
+function cancelEdit(){editing=null;$('text').value='';$('media').value='';$('when').value='';document.querySelectorAll('#nets input').forEach(i=>{if(i.dataset.configured==='false'){i.checked=false;i.disabled=true}});$('compose-title').textContent='Create a post';$('go').textContent='Publish now / schedule';$('cancel-edit').classList.add('hide');cnt()}
 async function load(){try{
- if(!nets){const n=await(await api('/api/networks')).json();nets=1;$('nets').innerHTML=n.filter(x=>x.name!=='wechat').map(x=>`<label class=chip><input type=checkbox value=${x.name} onchange=cnt() checked>${x.name}${x.connected?'':' <small>demo</small>'}</label>`).join('')}
- const p=await(await api('/api/posts')).json();
- $('posts').innerHTML=p.slice(0,20).map(p=>{const bad=p.results.some(r=>!r.ok&&r.error!=='messaging-only');return `<div class=card><div>${esc(p.text)}</div><div class=meta>${p.status==='scheduled'?'⏰ Scheduled '+new Date(p.scheduledAt).toLocaleString()+' → '+p.networks.join(', '):new Date(p.time).toLocaleString()}</div><div class=tags>${p.results.map(r=>`<span class="tag ${r.ok?'ok':'bad'}">${r.network} ${r.ok?'✓':'✗ '+esc(r.error)}</span>`).join(' ')}</div><div class=row style="margin-top:8px">${bad?`<button class=sm onclick="retry('${p.id}')">Retry failed</button>`:''}<button class="sm ghost" onclick="del('${p.id}')">${p.status==='scheduled'?'Cancel':'Delete'}</button></div></div>`}).join('')||'<div class=empty>No posts yet</div>';
+ if(!nets){const n=await(await api('/api/networks')).json();nets=1;$('nets').innerHTML=n.filter(x=>!x.messagingOnly).map(x=>`<label class=chip><input type=checkbox value=${x.name} data-configured="${x.connected}" onchange=cnt() ${x.connected?'':'disabled'}>${x.name}${x.connected?'':' <small>not configured</small>'}</label>`).join('')}
+ allPosts=await(await api('/api/posts')).json();renderCalendar();
+ $('posts').innerHTML=allPosts.slice(0,50).map(postCard).join('')||'<div class=empty>Your publishing activity will appear here.</div>';
  const m=await(await api('/api/inbox')).json();last=m[0]?.id||0;unread=m.filter(x=>x.id>seen&&!x.replied).length;badge();
  $('inbox').innerHTML=m.length?m.map(x=>`<div class=msg><div class=av style="background:${col[x.network]||'#6366f1'}">${ico[x.network]||'?'}</div><div><b>${esc(x.from)}</b> <span class=meta>${x.network} · ${new Date(x.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span><p>${esc(x.text)}</p>${x.replied?`<div class=reply>↳ ${esc(x.replied)}</div>`:`<form class=row onsubmit="reply(event,'${x.id}')"><input placeholder="Reply…" enterkeyhint="send" aria-label="Reply"><button>Send</button></form>`}</div></div>`).join(''):'<div class=empty>No messages yet</div>';
 }catch(e){}}
-async function retry(id){await api('/api/retry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});toast('Retried');load()}
-async function del(id){if(!confirm('Remove this post from the hub? (Already-published posts stay on the networks.)'))return;await api('/api/posts/'+id,{method:'DELETE'});load()}
+async function retry(id){if(!confirm('Check the failed platforms first: a request may have succeeded despite an error. Retry failed destinations?'))return;try{await api('/api/retry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});toast('Retry finished; check destination statuses');load()}catch(e){}}
+async function del(id){if(!confirm('Cancel this scheduled post?'))return;try{await api('/api/posts/'+id,{method:'DELETE'});if(editing===id)cancelEdit();toast('Schedule cancelled');load()}catch(e){}}
 let days=14;const range=d=>{days=d;[...$('rng').children].forEach(b=>b.classList.toggle('on',b.textContent===d+'d'));stats()};
 async function stats(){try{const j=await(await api('/api/analytics?days='+days)).json(),t=j.totals;
  $('kpis').innerHTML=[[t.posts,'Posts published'],[t.messages,'Messages received'],[t.replyRate+'%','Reply rate'],[t.avgReplyMin==null?'–':t.avgReplyMin+' min','Avg reply time'],[t.unreplied,'Unanswered now'],[t.scheduled,'Scheduled']].map(([v,l])=>`<div class=kpi><b>${v}</b><span>${l}</span></div>`).join('');
@@ -118,11 +204,12 @@ async function stats(){try{const j=await(await api('/api/analytics?days='+days))
  $('ch1').innerHTML=`<svg viewBox="0 0 ${W} ${H+16}" style="width:100%"><text x="0" y="10" font-size="9" fill="currentColor" opacity=".6">${mx}</text>${bars}${lbl}</svg><div class=meta><span style="color:#6366f1">■</span> Posts &nbsp;<span style="color:#22c55e">■</span> Messages</div>`;
  const tot=Math.max(1,...j.networks.map(n=>n.posts+n.messages));
  $('bn').innerHTML=j.networks.length?j.networks.map(n=>`<div style="margin:8px 0"><b>${n.name}</b> <span class=meta>${n.posts} posts${n.failed?`, <span style="color:var(--bad)">${n.failed} failed</span>`:''} · ${n.messages} messages (${n.replied} replied)</span><div class=bar><i style="width:${100*(n.posts+n.messages)/tot}%;background:${col[n.name]||'#6366f1'}"></i></div></div>`).join(''):'<div class=empty>No activity yet</div>'}catch(e){}}
-async function send(){$('go').dataset.s=$('when').value;const networks=[...document.querySelectorAll('#nets input:checked')].map(i=>i.value),text=$('text').value.trim();
+async function send(){const networks=[...document.querySelectorAll('#nets input:checked')].map(i=>i.value),text=$('text').value.trim();
  if(!text)return toast('Write something');if(networks.includes('x')&&text.length>280)return toast('Too long for X (280)');if(!networks.length)return toast('Pick a network');
- $('go').disabled=true;try{await api('/api/posts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,networks,mediaUrl:$('media').value.trim()||undefined,scheduledAt:$('when').value?new Date($('when').value).getTime():undefined})});$('text').value='';$('when').value='';cnt();toast($('go').dataset.s?'Scheduled':'Published');load()}catch(e){}$('go').disabled=false}
+ const scheduledAt=$('when').value?new Date($('when').value).getTime():undefined;if(editing&&!scheduledAt)return toast('Choose a scheduled time');
+ $('go').disabled=true;try{const r=await api(editing?'/api/posts/'+editing:'/api/posts',{method:editing?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,networks,mediaUrl:$('media').value.trim()||undefined,scheduledAt})}),p=await r.json();cancelEdit();toast(p.status==='scheduled'?'Schedule saved':'Publishing finished; check destination statuses');load()}catch(e){}$('go').disabled=false}
 async function reply(e,id){e.preventDefault();const i=e.target.querySelector('input'),text=i.value.trim();if(!text)return;
  const r=await api('/api/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,text})});if(!r.ok)return toast((await r.json()).error);toast('Sent');load()}
-health();load();setInterval(()=>{if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))load()},6000);
+health();setInterval(()=>{if(!document.body.classList.contains('signed-out')&&(!document.activeElement||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))load()},6000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');
 </script></body></html>

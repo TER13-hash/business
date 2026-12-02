@@ -7,11 +7,14 @@ import { handle, runScheduled } from './core.mjs';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const mem = {};
+const versions = {};
 const store = {
-  get: async (kind, id) => mem[kind + '/' + id] ?? null,
-  put: async (kind, id, v) => { mem[kind + '/' + id] = v; },
+  get: async (kind, id) => structuredClone(mem[kind + '/' + id] ?? null),
+  put: async (kind, id, v) => { const key = kind + '/' + id; mem[key] = structuredClone(v); versions[key] = (versions[key] || 0) + 1; },
+  getVersion: async (kind, id) => { const key = kind + '/' + id; return mem[key] ? { value: structuredClone(mem[key]), version: versions[key] } : null; },
+  putIfVersion: async (kind, id, value, version) => { const key = kind + '/' + id; if (!mem[key] || versions[key] !== version) return false; mem[key] = structuredClone(value); versions[key]++; return true; },
   del: async (kind, id) => { delete mem[kind + '/' + id]; },
-  list: async (kind, n) => Object.keys(mem).filter(k => k.startsWith(kind + '/')).sort().reverse().slice(0, n).map(k => mem[k])
+  list: async (kind, n) => Object.keys(mem).filter(k => k.startsWith(kind + '/')).sort().reverse().slice(0, n).map(k => structuredClone(mem[k]))
 };
 setInterval(() => runScheduled(store).catch(console.error), 60000);
 const types = { '.html': 'text/html', '.json': 'application/json', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
